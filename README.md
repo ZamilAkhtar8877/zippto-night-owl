@@ -1,65 +1,91 @@
 # Zippto Night Owl — Profitability & Experiment Analytics
 
-## Business problem
+An end-to-end data analytics project evaluating whether late-night grocery delivery is profitable and whether free delivery increases customer demand.
 
-Zippto introduced midnight-to-4 AM grocery delivery in four cities and randomly waived delivery fees for half of its assigned users. This project evaluates whether night delivery is financially sustainable, whether it encourages repeat behaviour, and what the randomized experiment tells us.
+## Business Problem
 
-## Project status
+Zippto launched its Night Owl service across Bengaluru, Mumbai, Hyderabad and Gurugram. The project analyzes 16 weeks of order data, focusing on the eight weeks following the launch on 28 September 2026.
 
-**Setup only.** No analysis, cleaning, results, or dashboard has been implemented yet.
+Night orders are defined as orders placed between 12:00 AM and 4:00 AM IST (excluding 4:00 AM).
 
-## Dataset
+## Tech Stack
 
-Use the official competition dataset (v1.1). Extract it into `data/raw/` locally.
+- **Python and Pandas:** Data exploration and cleaning
+- **DuckDB and SQL:** Data storage, validation, modelling and analysis
+- **Jupyter Notebook:** Analysis, results and business findings
+- **Git and GitHub:** Version control
 
-[Official dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip)
+## Workflow
 
-Do not commit the raw data, virtual environment, generated database, or credentials. Data processing will be reproducible from the supplied competition dataset.
+1. Ingest raw datasets into DuckDB.
+2. Clean duplicate records, test orders, city names and timestamps.
+3. Validate the cleaned data and relationships between datasets.
+4. Build Gold-layer analytical tables and views.
+5. Calculate revenue, variable costs and fixed night-store costs.
+6. Answer 12 business questions using SQL.
 
-Definitions:
-- Night: orders placed from 00:00 (inclusive) until 04:00 (exclusive) IST.
-- Since launch: orders placed on or after 28 September 2026, 00:00 IST.
-- Business metrics use cleaned, delivered orders, with refunds correctly mapped.
+## Project Structure
 
-## Architecture
+```text
+zippto-night-owl/
+├── data/
+│   ├── raw/
+│   └── processed/
+├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_business_analysis.ipynb
+│   └── 03_business_questions.ipynb
+├── sql/
+│   ├── 01_ingestion.sql
+│   ├── 02_data_validation.sql
+│   ├── 03_data_modelling.sql
+│   ├── 04_unit_economics.sql
+│   └── 05_business_questions.sql
+├── src/
+│   └── pipeline.py
+├── dashboard/
+├── report/
+├── requirements.txt
+└── README.md
+```
 
-Raw CSV and JSON → SQL ingestion → data quality and cleaning → business analytics and experiment → interactive dashboard and CFO report.
+## Key Findings
 
-Planned tools: DuckDB, SQL, Python, pandas, NumPy, SciPy, Streamlit and Plotly.
-
-## Repository structure
-
-| Directory | Purpose |
+| Metric | Result |
 | --- | --- |
-| `data/raw/` | Original source files, kept locally |
-| `data/processed/` | Local databases and intermediate outputs |
-| `sql/` | Ingestion, exploration, cleaning, validation and business SQL |
-| `src/` | Pipeline runner and experiment/optional forecast code |
-| `dashboard/` | Streamlit application |
-| `report/` | Analysis, CFO memo and AI judgment |
+| Raw records | 340,249 |
+| Duplicate records removed | 3,702 |
+| Cleaned delivered orders (16 weeks) | 316,981 |
+| Night order share since launch | 16.89% |
+| Night vs. day on-time delivery | 80.31% vs. 66.58% |
+| Night customer repeat purchase rate | 85.72% |
+| Night contribution per order | -₹21.52 |
+| Total night contribution loss | ₹6.32 lakh |
+| Worst night contribution per order | Hyderabad (-₹52.14) |
+| Observed free-delivery order frequency lift | 14.85% |
 
-## Mandatory deliverables
+Night Owl shows meaningful demand and repeat usage, but fixed store operating costs make night operations unprofitable under the supplied cost model. Free delivery shows higher order frequency; statistical significance and its impact on profitability still need to be assessed.
 
-- [ ] M1: Data quality audit with issue counts, fixes and before/after totals.
-- [ ] M2: Unit economics by city and hour band, including all relevant store-nights.
-- [ ] M3: Twelve business questions, each with an answer and its query.
-- [ ] M4: Experiment randomization checks, conversion, frequency, AOV, margin, statistical significance, confidence intervals and weekly novelty-effect analysis.
-- [ ] M5: Live dashboard with business KPIs, city/hour/week/experiment filters and drill-down.
-- [ ] M6: One-page CFO memo with decision, three pieces of evidence and risks.
-- [ ] M7: Specific, honest record of AI use, verification and one documented mistake.
-- [ ] Test public GitHub, live dashboard and report links before submission.
+## How to Run
 
-## Development milestones
+1. Place the official competition datasets in `data/raw/`.
+2. Open the project root in VS Code and install the dependencies:
 
-1. Environment setup and repository initialization.
-2. Data ingestion, exploration and cleaning.
-3. Validation, refunds and contribution margin.
-4. Business questions and experiment analysis.
-5. Dashboard, report and deployment.
-6. Final validation and walkthrough preparation.
+   ```bash
+   pip install -r requirements.txt
+   python src/pipeline.py
+   ```
 
-Optional bonuses will be considered after the mandatory requirements work.
+3. Run the notebooks in numerical order to clean, validate, model and analyze the data. The DuckDB database is stored at `data/processed/zippto.duckdb`.
 
-## Links
+The raw datasets and generated database are kept locally.
 
-The dashboard and report links will be added when they are ready.
+## Project Status
+
+- [x] Data ingestion, cleaning and validation
+- [x] Data modelling and unit economics
+- [x] All 12 SQL business questions
+- [ ] A/B testing and statistical analysis
+- [ ] Interactive dashboard
+- [ ] Business report and CFO memo
+- [ ] Final documentation and deployment
