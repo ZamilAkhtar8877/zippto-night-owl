@@ -111,3 +111,129 @@ SELECT
     ) AS contribution_per_order
 
 FROM cost_summary;
+
+
+-- Q7. Rank cities by night contribution margin per order
+
+SELECT
+    city,
+    total_orders,
+    ROUND(total_contribution, 2) AS total_contribution,
+    ROUND(contribution_per_order, 2) AS contribution_per_order
+FROM gold_unit_economics_summary
+WHERE hour_band = 'Night'
+ORDER BY contribution_per_order ASC;
+
+
+-- Q8. Night customer repeat purchase rate
+
+WITH customer_orders AS (
+    SELECT
+        customer_id,
+        COUNT(*) AS night_orders
+    FROM gold_delivered_orders
+    WHERE hour_band = 'Night'
+        AND order_date >= DATE '2026-09-28'
+    GROUP BY customer_id
+)
+
+SELECT
+    COUNT(*) AS total_night_customers,
+
+    COUNT(*) FILTER (
+        WHERE night_orders >= 2
+    ) AS repeat_customers,
+
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE night_orders >= 2
+        ) / NULLIF(COUNT(*), 0), 2
+    ) AS repeat_purchase_rate
+
+FROM customer_orders;
+
+
+
+-- Q9. Refund rate by hour band since launch
+
+SELECT
+    hour_band,
+    ROUND(SUM(gmv), 2) AS total_gmv,
+    ROUND(SUM(refunded_gmv), 2) AS total_refunds,
+
+    ROUND(
+        100.0 * SUM(refunded_gmv)
+        / NULLIF(SUM(gmv), 0), 2
+    ) AS refund_percentage
+
+FROM gold_order_analysis
+WHERE order_date >= DATE '2026-09-28'
+GROUP BY hour_band;
+
+
+-- Q10. Duplicate records removed during cleaning
+
+SELECT
+    COUNT(*) AS total_raw_records,
+    COUNT(DISTINCT order_id) AS unique_order_ids,
+
+    COUNT(*) - COUNT(DISTINCT order_id)
+        AS duplicate_records
+
+FROM raw_orders;
+
+
+-- Q11. Records originally recorded in UTC
+
+SELECT
+    COUNT(*) AS utc_records
+FROM raw_orders
+WHERE created_at LIKE '%Z';
+
+
+
+
+-- Q12. Night orders per assigned user and experiment lift
+
+WITH group_metrics AS (
+    SELECT
+        e.experiment_group,
+
+        COUNT(DISTINCT e.customer_id) AS assigned_users,
+
+        COUNT(o.order_id) AS night_orders,
+
+        1.0 * COUNT(o.order_id)
+        / NULLIF(COUNT(DISTINCT e.customer_id), 0)
+            AS orders_per_user
+
+    FROM silver_experiment_assignment e
+
+    LEFT JOIN gold_delivered_orders o
+        ON e.customer_id = o.customer_id
+        AND o.hour_band = 'Night'
+        AND o.order_date >= DATE '2026-09-28'
+
+    GROUP BY e.experiment_group
+),
+
+control AS (
+    SELECT orders_per_user AS control_rate
+    FROM group_metrics
+    WHERE LOWER(experiment_group) = 'control'
+)
+
+SELECT
+    g.experiment_group,
+    g.assigned_users,
+    g.night_orders,
+
+    ROUND(g.orders_per_user, 4) AS orders_per_user,
+
+    ROUND(
+        100.0 * (g.orders_per_user - c.control_rate)
+        / NULLIF(c.control_rate, 0), 2
+    ) AS lift_percentage
+
+FROM group_metrics g
+CROSS JOIN control c;
