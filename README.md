@@ -298,14 +298,15 @@ The Excel reporting workbook provides reconciled KPI summaries for business user
 
 ### Deliverables
 
+## Project Deliverables
+
 | Deliverable | Location |
 | --- | --- |
-| Source code, SQL and notebooks | [GitHub repository](https://github.com/ZamilAkhtar8877/zippto-night-owl) |
-| Streamlit dashboard | `dashboard/app.py` with reusable modules in `dashboard/` |
-| Excel KPI reporting workbook | `report/` — workbook link to be added |
-| Business analysis report (12 questions and findings) | `report/` — report link to be added |
-| One-page CFO memo | Included in the final business report |
-| AI-use disclosure | `AI_Judgment.md` — final disclosure to be added |
+| Source code, SQL and notebooks | [GitHub Repository](https://github.com/ZamilAkhtar8877/zippto-night-owl) |
+| Interactive Streamlit dashboard | [Launch Zippto Night Owl Dashboard](https://zippto-night-owl-qzqta6tjbj7cckvl3duhpb.streamlit.app/) |
+| Final Analytics Report (12 business questions and findings) | [View Final Analytics Report](https://drive.google.com/drive/folders/1Ym1K3ssqkS5Rd8EYldLVp2CNYjtiRrFr?usp=drive_link) |
+| One-page CFO Memo | [View CFO Memo](https://drive.google.com/drive/folders/1Ym1K3ssqkS5Rd8EYldLVp2CNYjtiRrFr?usp=drive_link) |
+| AI-use disclosure | [`AI_Judgment.md`](AI_Judgment.md) |
 
 The dashboard, Excel workbook, report and AI disclosure descriptions above specify the intended final deliverables. Their file locations and public-access links will be verified before submission.
 
