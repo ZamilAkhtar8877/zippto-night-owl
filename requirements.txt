@@ -1,1 +1,8 @@
 # Add project dependencies here as we install and use them.
+duckdb
+pandas
+scipy
+ipykernel
+Matplotlib
+streamlit
+plotly

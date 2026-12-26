@@ -54,7 +54,7 @@ The analysis addresses three main objectives:
 | SQL | Data validation, joins, modelling, unit economics and business analysis |
 | SciPy | Chi-square tests, Welch's t-tests and confidence intervals |
 | Jupyter Notebook | Reproducible analysis, results and documented interpretations |
-| Microsoft Power BI | Interactive business dashboard and KPI visualization |
+| Streamlit and Plotly | Interactive business dashboard and KPI visualization |
 | Microsoft Excel | KPI reporting, reconciliation and business summaries |
 | Git and GitHub | Version control, documentation and project sharing |
 
@@ -283,15 +283,14 @@ See [experiment SQL](sql/06_experiment_analysis.sql) and [experiment notebook](n
 
 ## Business Dashboard and KPI Reporting
 
-The Power BI dashboard is designed to translate the Gold-layer data into interactive decision-making views, without duplicating the SQL financial calculations.
+The Streamlit dashboard translates the Gold-layer data into interactive decision-making views without duplicating the SQL financial calculations.
 
 | Dashboard view | KPIs and analysis |
 | --- | --- |
-| Executive overview | Delivered orders, GMV, net revenue, total contribution and contribution per order |
-| Night operations | Day vs. Night demand, hourly trends, on-time delivery, refunds and city performance |
-| Profitability | Revenue, rider and packaging costs, allocated night-store costs and contribution |
-| Customer behaviour | Night customers, repeat purchases and ordering patterns |
-| Experiment performance | Control vs. treatment, conversion, order-frequency lift, contribution and weekly experiment trends |
+| Executive overview | Delivered orders, GMV, AOV, customers, repeat rate, contribution, refunds and on-time delivery |
+| Night operations | Night demand, hourly trends, on-time delivery and city performance |
+| Unit economics | Revenue, rider and packaging costs, night-store costs and contribution |
+| A/B experiment | Control vs. free delivery, conversion, order-frequency lift, contribution and weekly trends |
 
 The reporting design supports city, hour/hour band, week and experiment filters, with drill-down into more detailed city and time-based performance. Experiment metrics use the assigned-customer denominator rather than only active customers. Filtered fixed costs are identified as allocated costs where applicable.
 
@@ -302,7 +301,7 @@ The Excel reporting workbook provides reconciled KPI summaries for business user
 | Deliverable | Location |
 | --- | --- |
 | Source code, SQL and notebooks | [GitHub repository](https://github.com/ZamilAkhtar8877/zippto-night-owl) |
-| Power BI dashboard | `dashboard/` — public dashboard link to be added |
+| Streamlit dashboard | `dashboard/app.py` with reusable modules in `dashboard/` |
 | Excel KPI reporting workbook | `report/` — workbook link to be added |
 | Business analysis report (12 questions and findings) | `report/` — report link to be added |
 | One-page CFO memo | Included in the final business report |
@@ -347,7 +346,7 @@ zippto-night-owl/
 │   └── 06_experiment_analysis.sql
 ├── src/
 │   └── pipeline.py
-├── dashboard/                         # Power BI dashboard deliverables
+├── dashboard/                         # Streamlit application and chart/data modules
 ├── report/                            # Excel reports, business report and CFO memo
 ├── requirements.txt
 ├── .gitattributes
@@ -357,6 +356,31 @@ zippto-night-owl/
 ```
 
 ## How to Run
+
+### Streamlit interactive dashboard
+
+The Streamlit dashboard reads the existing Gold and Silver tables from
+`data/processed/zippto.duckdb` in read-only mode. Keep the existing analysis
+pipeline and SQL outputs as the source of truth; the dashboard does not rebuild
+or change their metric definitions.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+The sidebar provides city, order-date, week, hour-band and experiment-group
+filters. The four pages cover the executive overview, night operations, unit
+economics and A/B experiment. Night means 00:00–03:59 IST. Unit economics are
+shown from the 28 September 2026 launch date and fixed store costs include
+eligible zero-order store-nights from the existing SQL model.
+
+The repository ignores both `data/raw/` and `data/processed/`. For a local run,
+the analyzed DuckDB file must already exist at
+`data/processed/zippto.duckdb`. For Streamlit Community Cloud, provide the
+project data through a private deployment mechanism or a suitably access-
+controlled data store; do not commit the private source data or DuckDB file to
+the public repository. The Streamlit configuration is in `.streamlit/config.toml`.
 
 1. Clone the repository:
 
@@ -382,7 +406,7 @@ zippto-night-owl/
    - `03_business_questions.ipynb`: 12 business questions and interpreted results.
    - `04_experiment_analysis.ipynb`: customer-level experiment data, statistical tests and recommendations.
 
-The persistent DuckDB database is stored at `data/processed/zippto.duckdb`. Original datasets and generated databases remain local. Power BI and Excel consume the analytical exports rather than repeating the raw-data transformation process.
+The persistent DuckDB database is stored at `data/processed/zippto.duckdb`. Original datasets and generated databases remain local. Streamlit and Excel consume the analytical outputs rather than repeating the raw-data transformation process.
 
 ## AI-Assisted Workflow
 
