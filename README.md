@@ -361,54 +361,6 @@ zippto-night-owl/
 └── README.md
 ```
 
-## How to Run
-
-### Streamlit interactive dashboard
-
-The Streamlit dashboard reads the existing Gold and Silver tables from
-`data/processed/zippto.duckdb` in read-only mode. Keep the existing analysis
-pipeline and SQL outputs as the source of truth; the dashboard does not rebuild
-or change their metric definitions.
-
-```bash
-python -m pip install -r requirements.txt
-python -m streamlit run dashboard/app.py
-```
-
-The sidebar provides city, order-date, week, hour-band and experiment-group
-filters. The four pages cover the executive overview, night operations, unit
-economics and A/B experiment. Night means 00:00–03:59 IST. Unit economics are
-shown from the 28 September 2026 launch date and fixed store costs include
-eligible zero-order store-nights from the existing SQL model.
-
-The competition datasets are included in the repository for reproducibility, subject to the challenge's dataset-sharing rules. The processed DuckDB database is stored at `data/processed/zippto.duckdb`. Clone the repository to access the project data and run the dashboard locally.
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/ZamilAkhtar8877/zippto-night-owl.git
-   cd zippto-night-owl
-   ```
-
-2. Place the supplied competition datasets in `data/raw/` and ensure the `data/processed/` directory exists.
-3. Create and activate a Python virtual environment, install dependencies and run ingestion from the project root:
-
-   ```bash
-   python -m venv .venv
-   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-   # macOS/Linux: source .venv/bin/activate
-   pip install -r requirements.txt
-   python src/pipeline.py
-   ```
-
-4. Run the notebooks in numerical order using the installed environment and `notebooks/` as their working directory:
-   - `01_data_exploration.ipynb`: raw profiling, cleaning and Silver tables.
-   - `02_business_analysis.ipynb`: relationship checks, Gold modelling and unit economics.
-   - `03_business_questions.ipynb`: 12 business questions and interpreted results.
-   - `04_experiment_analysis.ipynb`: customer-level experiment data, statistical tests and recommendations.
-
-The persistent DuckDB database is stored at `data/processed/zippto.duckdb`. Original datasets and generated databases remain local. Streamlit consumes the analytical outputs rather than repeating the raw-data transformation process.
-
 ## AI-Assisted Workflow
 
 Generative AI was used as a learning and coding assistant for SQL and Python concepts, analytical methods, debugging and documentation. The analytical decisions, business metric definitions and results were evaluated through executed queries, validation checks and notebook outputs. The final AI-use disclosure records where AI assistance was used and how the results were reviewed.
